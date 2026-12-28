@@ -12,6 +12,7 @@ Vídeo vertical (1080×1920, 30 s) para TikTok, Reels y Shorts que compara una e
 - `reel_patada/`: Reel "Esta señora solo quería su coche"; se regenera con `reel_patada/build.sh original.mp4` (rutas absolutas).
 - `reel_patada/miniatura_patada.png`: su miniatura; la genera `reel_patada/thumb.js`.
 - `reel_caida/`: Reel "¿Qué acaba de caer?"; se regenera con `reel_caida/build.sh original.mp4` (rutas absolutas). Miniatura: `node reel_caida/thumb.js` (usa los recortes mejorados con IA de `reel_caida/ia/`).
+- `reel_caida/reel_caida_kick_twitch.mp4` y `reel_caida/miniatura_caida_kick_twitch.png`: versión con los canales de Twitch y Kick (es la que generan ahora los scripts).
 - `fonts/`: tipografía Anton y su licencia.
 
 ## Regenerar el vídeo

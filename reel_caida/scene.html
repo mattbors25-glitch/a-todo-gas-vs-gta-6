@@ -24,9 +24,12 @@ const C=[[0,10.62,11.45,'LUCÍA: ¡¡AAAAAAH!! 😱','#ffd600'],[4,14.0,15.2,'¿
 C.push([2.2,4.3,'¡¡AAAAAAH!! 😱','#ffd600']);
 const LU=[[24.1,552,900],[24.75,520,890],[25.5,493,860],[26.25,522,890],[27,498,870]];
 function ring(p,r,k=1){X.strokeStyle='#000';X.lineWidth=26;X.beginPath();X.arc(p[0],p[1],r*k,0,7);X.stroke();X.strokeStyle='#ff2338';X.lineWidth=15;X.stroke()}
-function twitch(y){X.save();X.translate(540,y);X.font='bold 50px Inter';let n='twitch.tv/MattBors',w=X.measureText(n).width,W2=w+118;X.shadowColor='rgba(0,0,0,.6)';X.shadowBlur=18;X.fillStyle='#9146ff';X.beginPath();X.roundRect(-W2/2,-41,W2,82,41);X.fill();X.shadowBlur=0;X.lineWidth=5;X.strokeStyle='#fff';X.stroke();
- let x=-W2/2+30;X.lineJoin='round';X.fillStyle='#fff';X.beginPath();X.moveTo(x,-22);X.lineTo(x+46,-22);X.lineTo(x+46,10);X.lineTo(x+32,24-4);X.lineTo(x+22,20);X.lineTo(x+12,30);X.lineTo(x+12,20);X.lineTo(x,20);X.closePath();X.fill();X.fillStyle='#9146ff';X.fillRect(x+17,-12,6,17);X.fillRect(x+31,-12,6,17);
- X.fillStyle='#fff';X.textAlign='left';X.textBaseline='middle';X.fillText(n,x+60,3);X.restore()}
+// etiquetas de los canales, centradas en la linea entre camara y juego
+const CANALES=[['twitch.tv/MattBors','#9146ff','#fff'],['kick.com/MattBors','#53fc18','#000']];
+function icono(j,x){if(j==0){X.fillStyle='#fff';X.beginPath();[[0,-20],[40,-20],[40,8],[28,19],[19,19],[10,28],[10,19],[0,19]].forEach(([a,b])=>X.lineTo(x+a,b));X.closePath();X.fill();X.fillStyle='#9146ff';X.fillRect(x+14,-11,6,15);X.fillRect(x+26,-11,6,15)}
+ else{X.fillStyle='#000';for(const[a,b,w,h]of[[0,-20,13,40],[13,-7,7,14],[20,-13,7,9],[20,4,7,9],[27,-20,13,13],[27,7,13,13]])X.fillRect(x+a,b,w,h)}}
+function twitch(y){X.save();X.translate(0,y);X.font='bold 42px Inter';X.textAlign='left';X.textBaseline='middle';const w=CANALES.map(c=>X.measureText(c[0]).width+104),g=18;let x=540-(w[0]+w[1]+g)/2;
+ CANALES.forEach((c,j)=>{X.shadowColor='rgba(0,0,0,.6)';X.shadowBlur=18;X.fillStyle=c[1];X.beginPath();X.roundRect(x,-37,w[j],74,37);X.fill();X.shadowBlur=0;X.lineWidth=5;X.strokeStyle=j?'#000':'#fff';X.stroke();icono(j,x+26);X.fillStyle=c[2];X.fillText(c[0],x+78,3);x+=w[j]+g});X.restore()}
 function draw(T0,A){let t=T0-O;X.setTransform(1,0,0,1,0,0);X.fillStyle='#000';X.fillRect(0,0,W,H);let i=seg(t),s=S[i],u=t-s[0],st=s[1]+u*s[2];shx=shy=0;
  const KI=9.5,k=t-KI;if(k>=0&&k<.5){let a=38*(1-k/.5);shx=Math.sin(t*95)*a;shy=Math.cos(t*77)*a}
  const cam=(z=1,cx=330)=>pan(A,cx,245,954/z,0,0,W,CH,0,488);

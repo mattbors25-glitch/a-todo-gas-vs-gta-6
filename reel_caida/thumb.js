@@ -1,7 +1,7 @@
 // node thumb.js [salida.png]
 // ia/*.jpg: recortes del clip limpiados con Real-ESRGAN (x4plus) y, en las caras, mezclados con la imagen real.
 const {chromium}=require('playwright'),fs=require('fs');
-const O=process.argv[2]||__dirname+'/miniatura_caida.png';
+const O=process.argv[2]||__dirname+'/miniatura_caida_kick_twitch.png';
 const I=['fondo','lucia','el','ella'].map(n=>'data:image/jpeg;base64,'+fs.readFileSync(`${__dirname}/ia/${n}.jpg`,'base64'));
 (async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log(e.message));await p.goto('file://'+__dirname+'/scene.html');
 const d=await p.evaluate(async I=>{await document.fonts.load('40px An','¿Ñ');await document.fonts.load('bold 50px Inter');const [g,l,el,ella]=await Promise.all(I.map(async s=>{const i=new Image();i.src=s;await i.decode();return i}));
