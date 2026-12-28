@@ -8,6 +8,7 @@ Vídeo vertical (1080×1920, 30 s) para TikTok, Reels y Shorts que compara una e
 - `audio.py`: genera la música (`mu.wav`) y los efectos (`fx.wav`).
 - `build.py`: monta la reacción, el clip de GTA 6, la animación y el audio.
 - `miniatura.png`: miniatura vertical; la genera `node thumb.js original.mp4`.
+- `miniatura_2.png`: segunda miniatura; la genera `node thumb2.js original.mp4`.
 - `fonts/`: tipografía Anton y su licencia.
 
 ## Regenerar el vídeo
