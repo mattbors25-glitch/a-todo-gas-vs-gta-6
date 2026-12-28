@@ -1,0 +1,53 @@
+<html><style>@font-face{font-family:An;src:url(../fonts/anton-latin-400-normal.woff2)}body{margin:0}</style><canvas id=c width=1080 height=1920></canvas><script>
+const c=document.getElementById('c'),X=c.getContext('2d'),W=1080,H=1920,CH=555;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),L=(a,b,t)=>a+(b-a)*t,back=t=>{t=cl(t)-1;return 1+2.7*t*t*t+1.7*t*t},ease=t=>{t=cl(t);return t*t*(3-2*t)};
+// [inicio, inicio en el clip, velocidad]
+const S=[[0,10.3,1],[1.35,11.6,-2.1],[1.85,10.55,.34],[4.65,12,1],[5.75,13.9,1],[7.05,15.6,1],[10.55,19.6,1],[13.25,24.1,1],[15.85,10.82,.44]];
+const END=17.4;
+const TR=[[10.567,889,636],[10.633,879,705],[10.7,867,767],[10.767,858,836],[10.833,847,900],[10.9,839,973],[10.967,829,1040],[11.033,821,1100],[11.1,816,1158],[11.167,803,1218],[11.233,801,1285],[11.3,796,1314],[11.367,789,1371],[11.433,778,1427],[11.5,770,1473]];
+const pos=t=>{if(t<=TR[0][0])return TR[0].slice(1);for(let i=1;i<TR.length;i++)if(t<=TR[i][0]){let a=TR[i-1],b=TR[i],q=(t-a[0])/(b[0]-a[0]);return[L(a[1],b[1],q),L(a[2],b[2],q)]}return TR.at(-1).slice(1)};
+const seg=t=>S.findLastIndex(s=>t>=s[0]);
+window.need=t=>{let s=S[seg(t)],a=s[1]+(t-s[0])*s[2];return[a,a]};
+let shx=0,shy=0;
+// recorta el clip centrado en (cx,cy) con ancho sw dentro de un rectangulo de destino
+function pan(im,cx,cy,sw,dx,dy,dw,dh,y0,y1,rot=0){let sh=sw*dh/dw;if(sh>y1-y0){sw*=(y1-y0)/sh;sh=y1-y0}let sx=cl(cx-sw/2,0,954-sw),sy=cl(cy-sh/2,y0,y1-sh);
+ X.save();X.beginPath();X.rect(dx,dy,dw,dh);X.clip();X.translate(dx+dw/2+shx,dy+dh/2+shy);X.rotate(rot);let k=rot||shx||shy?1.06:1;X.scale(k,k);if(y0>500)X.filter='brightness(1.3) saturate(1.25)';X.drawImage(im,sx,sy,sw,sh,-dw/2,-dh/2,dw,dh);X.restore();
+ return(x,y)=>[dx+(x-sx)/sw*dw,dy+(y-sy)/sh*dh]}
+const F=s=>`${s}px An, "Noto Color Emoji"`;
+function T(s,x,y,sz,col='#fff',o={}){X.save();X.translate(x,y);X.rotate(o.r||0);X.scale(o.s??1,o.s??1);X.font=F(sz);let w=X.measureText(s).width,m=o.max||960;if(w>m){sz*=m/w;X.font=F(sz)}
+ X.textAlign='center';X.textBaseline='middle';X.lineJoin='round';if(o.bg){w=X.measureText(s).width+48;X.shadowColor='rgba(0,0,0,.5)';X.shadowBlur=20;X.fillStyle=o.bg;X.beginPath();X.roundRect(-w/2,-sz*.72,w,sz*1.44,16);X.fill();X.shadowBlur=0}
+ else{X.strokeStyle='#000';X.lineWidth=sz*.2;X.strokeText(s,0,4)}X.fillStyle=col;X.fillText(s,0,4);X.restore()}
+const pop=(t,a,d=.18)=>t<a?0:Math.max(.01,back((t-a)/d));
+const src=(i,t)=>S[i][0]+(t-S[i][1]);
+const C=[[4,14.0,15.2,'¿¿HAS VISTO?? 😂','#ffd600'],[6,19.62,20.2,'CALLA, CALLA…'],[6,20.2,21,'NO, NO, PERO ESPERATE'],[6,21,22.3,'¡QUE YO TAMBIÉN CASI ME MATO! 😭','#ffd600'],[7,24.35,25.2,'¿PERO QUÉ HA HECHO LA LUCÍA?'],[7,25.2,26.1,'¿POR QUÉ SE TIRA? 😭','#ffd600'],[7,26.1,26.7,'NO ENTIENDO']].map(([i,a,b,s,k])=>[src(i,a),src(i,b),s,k]);
+const LU=[[24.1,552,900],[24.75,520,890],[25.5,493,860],[26.25,522,890],[27,498,870]];
+function ring(p,r,k=1){X.strokeStyle='#000';X.lineWidth=26;X.beginPath();X.arc(p[0],p[1],r*k,0,7);X.stroke();X.strokeStyle='#ff2338';X.lineWidth=15;X.stroke()}
+function draw(t,A){X.setTransform(1,0,0,1,0,0);X.fillStyle='#000';X.fillRect(0,0,W,H);let i=seg(t),s=S[i],u=t-s[0],st=s[1]+u*s[2];shx=shy=0;
+ const KI=9.5,k=t-KI;if(k>=0&&k<.5){let a=38*(1-k/.5);shx=Math.sin(t*95)*a;shy=Math.cos(t*77)*a}
+ const cam=(z=1,cx=330)=>pan(A,cx,245,954/z,0,0,W,CH,0,488);
+ const game=(cx,cy,sw,rot)=>pan(A,cx,cy,sw,0,CH,W,H-CH,572,1696,rot);
+ if(i==0||i==1){cam(1.25);game(520,1130,880);
+  if(i==0){T('¿QUÉ ACABA',400,1560,150,'#fff',{max:700});T('DE CAER? 👀',400,1720,150,'#ffd600',{max:700})}
+  else{X.save();X.globalCompositeOperation='saturation';X.fillStyle='#000';X.fillRect(0,0,W,H);X.restore();for(let j=0;j<9;j++){X.fillStyle='rgba(255,255,255,.16)';X.fillRect(0,(j*237+t*2600)%H,W,14+j%3*12)}T('⏪',540,960,330,'#fff')}}
+ else if(i==2){let[x,y]=pos(st),m=pan(A,cl(x,760,900),cl(y,700,1420),L(470,360,ease(u/1.2)),0,0,W,H,572,1696);let p=m(x,y);
+  for(let j=1;j<7;j++){let q=m(...pos(st-j*.03));X.fillStyle=`rgba(255,214,0,${.35-j*.05})`;X.beginPath();X.arc(q[0],q[1],20-j*2,0,7);X.fill()}
+  ring(p,170+10*Math.sin(t*14),pop(t,1.95));T('ES LUCÍA',540,330,170,'#fff',{s:pop(t,2.0)});T('TIRÁNDOSE 💀',540,510,170,'#ffd600',{s:pop(t,2.25)});
+  if(t>3.2)T('SIN PARACAÍDAS',540,1530,120,'#fff',{bg:'#ff2338',s:pop(t,3.2),r:-.03})}
+ else if(i==3||i==4){let z=L(690,600,ease((t-4.65)/2.4));pan(A,z/2,205,z,0,0,W,860,0,488);pan(A,520,1230,880,0,860,W,H-860,572,1696);T('NOSOTROS: 😱😂',300,1010,80,'#000',{bg:'#ffd600',s:pop(t,4.7),r:-.04})}
+ else if(i==5){cam(1.3);let q=ease((st-16.2)/.5),cy=L(1130,st<18?1180:1180,q);game(L(520,430,q),cy,L(880,700,q),st>16.5&&st<18?Math.sin(t*9)*.035:0);
+  if(st<16.4)T('"YO BAJO CON CUIDADO" 😇',540,1540,96,'#000',{bg:'#fff',s:pop(t,7.1),max:900});
+  if(st>16.5&&st<18.02)T('NOOOOOOO',540+Math.sin(t*60)*8,1560,L(100,230,(st-16.5)/1.5),'#fff',{max:980});
+  if(k>=0&&k<1)T('¡¡HOSTIA!!',540,1560,220,'#ffd600',{s:pop(t,KI,.13)*(1+.03*Math.sin(t*50)),r:Math.sin(t*37)*.02,max:980})}
+ else if(i==6){cam(1.05,477);game(480,1180,L(720,620,ease(u/2.5)));
+  let w=L(1,.04,ease((u-.1)/.7));X.fillStyle='#000';X.beginPath();X.roundRect(140,1540,800,84,20);X.fill();X.fillStyle=w>.3?'#22c55e':'#ff2338';X.beginPath();X.roundRect(150,1550,Math.max(28,780*w),64,14);X.fill();T('VIDA '+Math.round(w*100)+' %',540,1582,58,'#fff')}
+ else if(i==7){cam(1.3,380);let q=LU.findLast(q=>st>=q[0])||LU[0],n=LU[LU.indexOf(q)+1]||q,f=n==q?0:(st-q[0])/(n[0]-q[0]),lx=L(q[1],n[1],f),ly=L(q[2],n[2],f);let m=game(480,1060,620),p=m(lx,ly);let ay=p[1]-20+Math.sin(t*12)*12;
+  X.fillStyle='#22c55e';X.strokeStyle='#fff';X.lineWidth=8;X.beginPath();[[0,0],[-48,-62],[-20,-62],[-20,-130],[20,-130],[20,-62],[48,-62]].forEach(([a,b],j)=>j?X.lineTo(p[0]+a,ay+b):X.moveTo(p[0]+a,ay+b));X.closePath();X.stroke();X.fill();
+  T('LUCÍA: NI UN RASGUÑO 😎',540,ay-185,78,'#fff',{bg:'#16a34a',s:pop(t,13.4),max:860})}
+ else{let[x,y]=pos(st),m=pan(A,690,1080,560,0,0,W,H,572,1696);X.fillStyle='rgba(10,5,25,.35)';X.fillRect(0,0,W,H);ring(m(x,y),110);
+  T('SÉ SINCERO:',540,420,120,'#fff',{s:pop(t,15.85)});T('¿LA VISTE A LA PRIMERA?',540,590,140,'#ffd600',{s:pop(t,16.0),max:940});T('👇',540,1480+Math.sin(t*9)*18,170,'#fff',{s:pop(t,16.3)})}
+ if([0,1,5,6,7].includes(i)){X.fillStyle='#ffd600';X.fillRect(0,CH-4,W,8)}
+ let q=C.find(q=>t>=q[0]&&t<q[1]);if(q)T(q[2],540,i==4?860:CH,i==4?130:92,q[3]||'#fff',{s:L(.75,1,pop(t,q[0],.13)),max:980});
+ if(k>=0&&k<.13){X.fillStyle=`rgba(255,255,255,${.95*(1-k/.13)})`;X.fillRect(0,0,W,H)}
+ for(const j of[2,3,8])if(t>=S[j][0]&&t-S[j][0]<.1){X.fillStyle=`rgba(255,255,255,${.6*(1-(t-S[j][0])/.1)})`;X.fillRect(0,0,W,H)}
+}
+</script></html>
