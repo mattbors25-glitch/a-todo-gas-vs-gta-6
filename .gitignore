@@ -1,0 +1,8 @@
+# Generado
+o/
+*.wav
+# Clip original
+/original*.mp4
+node_modules/
+__pycache__/
+.env*
