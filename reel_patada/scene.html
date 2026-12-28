@@ -1,0 +1,62 @@
+<html><style>@font-face{font-family:An;src:url(../fonts/anton-latin-400-normal.woff2)}body{margin:0}</style><canvas id=c width=1080 height=1920></canvas><script>
+const c=document.getElementById('c'),X=c.getContext('2d'),W=1080,H=1920,CH=555;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),L=(a,b,t)=>a+(b-a)*t,back=t=>{t=cl(t)-1;return 1+2.7*t*t*t+1.7*t*t},ease=t=>{t=cl(t);return t*t*(3-2*t)};
+// [inicio, inicio en el clip, velocidad]
+const S=[[0,14.0,.4],[1.25,14.5,0],[2.15,.1,1],[5.5,3.9,4.07],[7,10.1,1],[11,14.1,1],[13.2,16.4,1],[15.2,18.7,1],[19.5,23,1],[20.6,24.6,1]];
+const END=24.3;
+const TR=[[11.1,120,1235],[11.25,201,1248],[11.5,289,1262],[12,361,1265],[12.5,369,1256],[13,395,1255],[13.25,449,1225],[13.6,520,1215],[13.875,578,1190],[14,600,1081],[14.25,658,1138],[14.375,654,1191],[14.5,707,1343],[14.625,726,1419],[14.75,817,1571]];
+const pos=t=>{if(t<=TR[0][0])return TR[0].slice(1);for(let i=1;i<TR.length;i++)if(t<=TR[i][0]){let a=TR[i-1],b=TR[i],q=(t-a[0])/(b[0]-a[0]);return[L(a[1],b[1],q),L(a[2],b[2],q)]}return TR.at(-1).slice(1)};
+const seg=t=>S.findLastIndex(s=>t>=s[0]);
+const repl=t=>{let u=t-15.2;return u<2.7?13.85+u*.35:13.85+Math.min(.92,(u-2.7)*.575)};
+window.need=t=>{let i=seg(t),s=S[i],a=s[1]+(t-s[0])*s[2],b=a;if(i==7)b=repl(t);if(i>7)b=14.5;return[a,b]};
+let shx=0,shy=0;
+// recorta el clip centrado en (cx,cy) con ancho sw dentro de un rectangulo de destino
+function pan(im,cx,cy,sw,dx,dy,dw,dh,y0,y1,rot=0){let sh=sw*dh/dw;if(sh>y1-y0){sw*=(y1-y0)/sh;sh=y1-y0}let sx=cl(cx-sw/2,0,954-sw),sy=cl(cy-sh/2,y0,y1-sh);
+ X.save();X.beginPath();X.rect(dx,dy,dw,dh);X.clip();X.translate(dx+dw/2+shx,dy+dh/2+shy);X.rotate(rot);let k=rot||shx||shy?1.06:1;X.scale(k,k);X.drawImage(im,sx,sy,sw,sh,-dw/2,-dh/2,dw,dh);X.restore();
+ return(x,y)=>[dx+(x-sx)/sw*dw,dy+(y-sy)/sh*dh]}
+const F=s=>`${s}px An, "Noto Color Emoji"`;
+function T(s,x,y,sz,col='#fff',o={}){X.save();X.translate(x,y);X.rotate(o.r||0);X.scale(o.s??1,o.s??1);X.font=F(sz);let w=X.measureText(s).width,m=o.max||960;if(w>m){sz*=m/w;X.font=F(sz)}
+ X.textAlign='center';X.textBaseline='middle';X.lineJoin='round';if(o.bg){w=X.measureText(s).width+48;X.shadowColor='rgba(0,0,0,.5)';X.shadowBlur=20;X.fillStyle=o.bg;X.beginPath();X.roundRect(-w/2,-sz*.72,w,sz*1.44,16);X.fill();X.shadowBlur=0}
+ else{X.strokeStyle='#000';X.lineWidth=sz*.2;X.strokeText(s,0,4)}X.fillStyle=col;X.fillText(s,0,4);X.restore()}
+const pop=(t,a,d=.18)=>t<a?0:Math.max(.01,back((t-a)/d));
+// subtitulos en tiempo de salida
+const src=(i,t)=>S[i][0]+(t-S[i][1]);
+const C=[[2,.15,.62,'HACEMOS COMO'],[2,.62,1.05,'A TODO GAS','#ffd600'],[2,1.05,1.4,'NOS METEMOS'],[2,1.4,2.15,'DEBAJO DEL CAMIÓN 🚛','#ffd600'],[2,2.15,2.5,'A LOS DE'],[2,2.5,3.45,'FAST & FURIOUS 😎','#ffd600'],
+[4,10.35,11.7,'MI COCHE…'],[4,12.55,13.35,'PARÁ, PARÁ ✋'],[4,13.35,13.98,'NO TE PONGAS NERVIOSO'],
+[7,18.95,19.95,'LE METIÓ UNA PATADA 🦵'],[7,19.95,20.95,'Y HA HECHO ASÍ…'],[7,20.95,22.95,'¡POR ENCIMA DEL MURO!','#ffd600'],[8,23,24.1,'CLIPAZO 🔥','#ffd600'],[9,24.75,25.8,'NO SÉ, TÍO…'],[9,25.8,27,'ME PASA CADA COSA'],[9,27,28.4,'QUE ME QUEDO LOCO 🤯','#ffd600']].map(([i,a,b,s,k])=>[src(i,a),src(i,b),s,k]);
+function draw(t,A,B){X.setTransform(1,0,0,1,0,0);X.fillStyle='#000';X.fillRect(0,0,W,H);let i=seg(t),s=S[i],u=t-s[0],st=s[1]+u*s[2];shx=shy=0;
+ const KI=10.9; // golpe
+ let k=t-KI;if(k>=0&&k<.55){let a=34*(1-k/.55);shx=Math.sin(t*95)*a;shy=Math.cos(t*77)*a}
+ const cam=(z=1,cx=477)=>pan(A,cx,245,954/z,0,0,W,CH,0,490);
+ const game=(im,cx,cy,sw,rot)=>pan(im,cx,cy,sw,0,CH,W,H-CH,572,1696,rot);
+ let cy=CH; // altura del subtitulo
+ if(i<2){let[x,y]=pos(st);let z=L(600,500,ease(t/1.25));let m=pan(A,L(640,x,.5),L(1130,y,.5),z,0,0,W,H,572,1696);
+  if(i==1){X.save();X.globalCompositeOperation='saturation';X.fillStyle='#000';X.fillRect(0,0,W,H);X.restore();X.fillStyle='rgba(20,10,40,.28)';X.fillRect(0,0,W,H);
+   let p=m(x,y);X.strokeStyle='#ff2338';X.lineWidth=16;X.beginPath();X.ellipse(p[0],p[1],190*pop(t,1.3),210*pop(t,1.3),0,0,7);X.stroke();
+   if(u<.1){X.fillStyle=`rgba(255,255,255,${1-u/.1})`;X.fillRect(0,0,W,H)}
+   T('⏪ MOMENTOS ANTES…',540,1500,92,'#000',{bg:'#ffd600',s:pop(t,1.4),r:-.03})}
+  T('ESTA SEÑORA SOLO',540,330,118,'#fff');T('QUERÍA SU COCHE 💀',540,475,118,'#ffd600')}
+ else if(i==2){cam(1+.1*ease(u/3.3),400);game(A,520,1150,L(890,700,ease(u/3.3)));T('EL PLAN',150,CH+130,62,'#fff',{bg:'#16a34a',s:pop(t,2.3)})}
+ else if(i==3){cam(1.1,400);game(A,560,1240,700+Math.sin(t*40)*8,Math.sin(t*33)*.008);T('LA REALIDAD',205,CH+130,62,'#fff',{bg:'#e3132b',s:pop(t,5.55)});T('▶▶ x4',900,CH+130,62,'#fff',{s:pop(t,5.55)});T('HUMO, MUCHO HUMO 💨',540,1500,84,'#fff',{s:pop(t,5.9)})}
+ else if(i==4){cam(st>12.5?1.35:1.1,st>12.5?300:400);let[x,y]=pos(st),q=ease((st-11)/1.2);let sw=L(700,620,q);if(st>13.3)sw=L(620,430,ease((st-13.3)/.6));let m=game(A,L(540,x+40,q),L(1240,y-20,q),sw);
+  if(st>11.2&&st<13.3){let p=m(x,y),b=Math.sin(t*12)*12;X.fillStyle='#ff2338';X.strokeStyle='#fff';X.lineWidth=8;X.beginPath();let ax=p[0],ay=p[1]-120+b;X.moveTo(ax,ay);X.lineTo(ax-48,ay-62);X.lineTo(ax-20,ay-62);X.lineTo(ax-20,ay-130);X.lineTo(ax+20,ay-130);X.lineTo(ax+20,ay-62);X.lineTo(ax+48,ay-62);X.closePath();X.stroke();X.fill();
+   T(st<12.4?'LA DUEÑA DEL COCHE':'NO SABE LO QUE LE ESPERA',cl(ax,390,690),ay-190,66,'#fff',{bg:'#ff2338',s:pop(st,st<12.4?11.2:12.4),max:700})}}
+ else if(i==5){cam(1.35,300);let[x,y]=pos(st),q=ease((st-14.85)/.4);game(A,L(L(620,x,.7),500,q),L(y,1200,q),L(520,890,q),k<.5?Math.sin(t*60)*.02*(1-k/.5):0);
+  if(t<11.75)T('¡¡PUM!!',335,900,190,'#ff2338',{r:-.16,s:pop(t,11,.12)})
+  if(st>14.62&&st<16.1)T('¡¡HOSTIA!!',540,1560,220,'#ffd600',{s:pop(st,14.62,.14)*(1+.03*Math.sin(t*50)),r:Math.sin(t*37)*.02});}
+ else if(i==6){pan(A,225,200,L(470,380,ease(u/2)),0,0,W,1150,0,488);pan(A,500,1200,890,0,1150,W,H-1150,572,1696);
+  for(let j=0;j<12;j++){let v=(u*.75+j*.083)%1;T('😂',60+(j*347)%980+Math.sin(u*4+j)*30,1950-v*1500,90+j%3*30,'#fff',{r:Math.sin(u*5+j)*.3})}}
+ else if(i==7){cam(1.15,330);let rt=repl(t),[x,y]=pos(rt),z2=u>=2.7,m=game(B,L(620,x,z2?.8:.4),L(1190,y,z2?.8:.5),z2?430:640);
+  X.strokeStyle='#ffd600';X.lineWidth=12;X.setLineDash([28,20]);X.beginPath();for(let q=13.95,f=1;q<=rt;q+=.02,f=0){let P=[0,0];for(let d=-4;d<=4;d++){let e=pos(cl(q+d*.03,13.95,Math.max(q,rt)));P[0]+=e[0]/9;P[1]+=e[1]/9}let p=m(...P);f?X.moveTo(...p):X.lineTo(...p)}X.stroke();X.setLineDash([]);
+  if(Math.floor(t*2.5)%2==0){X.fillStyle='#ff2338';X.beginPath();X.arc(70,CH+135,20,0,7);X.fill()}T('REPETICIÓN',250,CH+135,60,'#fff');T(z2?'OTRA VEZ, QUE ES ARTE':'CÁMARA LENTA',760,CH+135,50,'#000',{bg:'#ffd600',max:460});
+  let dist=cl((rt-13.95)/.8)*12.7;T('✈️ VUELO: '+dist.toFixed(1).replace('.',',')+' m',540,1590,84,'#fff',{bg:'#111827'})}
+ else{cam(i==8?1.15:1.3,330);let m=game(B,650,1250,L(560,500,(t-19.5)/4.8));X.fillStyle='rgba(10,5,25,.5)';X.fillRect(0,CH,W,H);
+  T('EL JURADO DICE:',540,CH+190,76,'#fff',{s:pop(t,19.5)});
+  [0,1,2].forEach(j=>{let p=pop(t,19.7+j*.25);if(!p)return;X.save();X.translate(225+j*315,1010);X.rotate((j-1)*.07);X.scale(p,p);X.fillStyle='#fff';X.beginPath();X.roundRect(-130,-150,260,300,24);X.fill();X.lineWidth=12;X.strokeStyle='#ff2338';X.stroke();X.font=F(200);X.textAlign='center';X.textBaseline='middle';X.fillStyle='#111';X.fillText('10',0,8);X.restore()});
+  if(t>=21){T('¿Y TÚ, QUÉ NOTA LE PONES?',540,1300,96,'#ffd600',{s:pop(t,21),max:900});T('👇',540,1450+Math.sin(t*8)*18,130,'#fff',{s:pop(t,21.3)})}}
+ if(i>1&&i!=6){X.fillStyle='#ffd600';X.fillRect(0,CH-4,W,8)}
+ let q=C.find(q=>t>=q[0]&&t<q[1]);if(q)T(q[2],540,cy,96,q[3]||'#fff',{s:L(.75,1,pop(t,q[0],.13)),max:980});
+ if(k>=0&&k<.14){X.fillStyle=`rgba(255,255,255,${.95*(1-k/.14)})`;X.fillRect(0,0,W,H)}
+ for(const j of[2,6,7,8])if(t>=S[j][0]&&t-S[j][0]<.1){X.fillStyle=`rgba(255,255,255,${.6*(1-(t-S[j][0])/.1)})`;X.fillRect(0,0,W,H)}
+}
+</script></html>
