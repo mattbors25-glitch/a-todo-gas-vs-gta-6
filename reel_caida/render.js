@@ -1,5 +1,5 @@
 // node render.js carpeta_fotogramas_60fps [t1,t2,...]   (sin tiempos: todo a o/)
-const {chromium}=require('playwright'),fs=require('fs');const [,,D,ts]=process.argv;const FPS=30,N=522,K=4;
+const {chromium}=require('playwright'),fs=require('fs');const [,,D,ts]=process.argv;const FPS=30,N=633,K=4;
 const f=s=>fs.readFileSync(`${D}/${String(Math.max(1,Math.min(1798,Math.round(s*60)+1))).padStart(4,'0')}.jpg`).toString('base64');
 fs.mkdirSync('o',{recursive:true});
 (async()=>{const b=await chromium.launch(),list=ts?ts.split(',').map(Number):[...Array(N).keys()].map(i=>i/FPS);

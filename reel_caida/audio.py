@@ -1,17 +1,17 @@
 # python3 audio.py original.mp4  -> mezcla.wav
 import numpy as np,wave,subprocess,sys
-sr=48000;D=17.4;N=int(D*sr);rng=np.random.default_rng(7)
+sr=48000;D=21.1;O=3.7;N=int(D*sr);rng=np.random.default_rng(7)
 o=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',sys.argv[1],'-f','s16le','-ac','2','-ar',str(sr),'-'],capture_output=True,check=True).stdout,'<i2').reshape(-1,2)/32768
 vo=np.zeros((N,2));fx=np.zeros((N,2));mu=np.zeros((N,2))
-for a,s,d in((0,10.3,1.35),(4.65,12,1.1),(5.75,13.9,1.3),(7.05,15.6,3.5),(10.55,19.6,2.7),(13.25,24.1,2.6)):
-    x=o[int(s*sr):int((s+d)*sr)].copy();f=int(.02*sr);r=np.linspace(0,1,f)[:,None];x[:f]*=r;x[-f:]*=r[::-1];i=int(a*sr);x=x[:N-i];vo[i:i+len(x)]+=x
+for a,s,d in((-3.7,6.6,5.05),(4.65,12,1.1),(5.75,13.9,1.3),(7.05,15.6,3.5),(10.55,19.6,2.7),(13.25,24.1,2.6)):
+    x=o[int(s*sr):int((s+d)*sr)].copy();f=int(.02*sr);r=np.linspace(0,1,f)[:,None];x[:f]*=r;x[-f:]*=r[::-1];i=int((a+O)*sr);x=x[:N-i];vo[i:i+len(x)]+=x
 T=lambda d:np.arange(int(d*sr))/sr
 nz=lambda d:rng.standard_normal(int(d*sr))
 nrm=lambda x:x/np.abs(x).max()
 def bp(x,lo,hi):
     F=np.fft.rfft(x);f=np.fft.rfftfreq(len(x),1/sr);return np.fft.irfft(F/(1+(lo/np.maximum(f,1))**4)/(1+(f/hi)**4),len(x))
 def add(b,x,t,g=1):
-    i=int(t*sr);x=x[:max(0,N-i)];b[i:i+len(x)]+=x[:,None]*g
+    i=round((t+O)*sr);x=x[:max(0,N-i)];b[i:i+len(x)]+=x[:,None]*g
 sw=lambda f:np.sin(2*np.pi*np.cumsum(f)/sr)
 def whoosh(d):return nrm(bp(nz(d),300,3000)*np.sin(np.pi*T(d)/d)**2)
 def boom(d=1.6):t=T(d);return nrm(np.tanh(2*np.sin(2*np.pi*(44*t+6*(1-np.exp(-t*16)))))*np.exp(-t*3)+.6*nrm(bp(nz(d),60,1500))*np.exp(-t*12))
@@ -24,8 +24,11 @@ def pop():t=T(.09);return sw(500+9000*t)*np.exp(-t*40)
 def ding(f=1318):t=T(.7);return nrm((np.sin(2*np.pi*f*t)+.5*np.sin(2*np.pi*f*2.01*t))*np.exp(-t*6))
 def horn(d=.5):t=T(d);return nrm(np.tanh(3*sum(np.sin(2*np.pi*f*t*(1+.004*np.sin(40*t))) for f in(466,587,698))))*np.minimum(1,np.minimum(t/.01,(d-t)/.05))
 def riser(d):t=T(d);return nrm(sw(180+700*(t/d)**2)*.5+nrm(bp(nz(d),600,6000)))*(t/d)**2
-add(fx,whoosh(.9),.25,.5);add(fx,pop(),.02,.4)
-add(fx,scratch(),1.33,.5);add(fx,boom(1.2),1.88,.6);add(fx,fall(2.5),2.0,.08);add(fx,whoosh(2.2),2.1,.3);add(fx,pop(),2.0,.35);add(fx,pop(),2.25,.35);add(fx,boom(.8),3.2,.5);add(fx,punch(),4.55,.6)
+for q in(-2.75,-1.75,-.75):add(fx,pop(),q,.5);add(fx,ding(880),q,.12)
+# grito de Lucia: al natural la primera vez y estirado (mismo tono) en la repeticion
+gr=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-ss','10.55','-t','0.9','-i',sys.argv[1],'-af','atempo=0.5','-f','s16le','-ac','1','-ar',str(sr),'-'],capture_output=True,check=True).stdout,'<i2')/32768
+add(vo,gr*np.minimum(1,np.arange(len(gr))[::-1]/4800),2.2,.8)
+add(fx,scratch(),1.33,.5);add(fx,boom(1.2),1.88,.6);add(fx,pop(),2.0,.35);add(fx,pop(),2.25,.35);add(fx,boom(.8),3.2,.5);add(fx,punch(),4.55,.6)
 add(fx,pop(),7.1,.4);add(fx,skid(.35),7.75,.15);add(fx,fall(1.5),7.95,.09);add(fx,riser(1.4),8.05,.2)
 add(fx,punch(),9.5,1);add(fx,boom(2),9.5,.9)
 for j in range(5):add(fx,ding(1200-170*j),10.7+j*.12,.13)
@@ -49,7 +52,7 @@ def part(a,z,full):
             add(mu,hat(),t,.06)
             if s%4==2:add(mu,clap(),t,.16)
         k+=1
-part(0,1.33,True);part(4.65,7.9,True);part(10.55,17.35,True)
+part(-3.7,.1,False);part(4.65,7.9,True);part(10.55,17.35,True)
 # la musica baja cuando hablas
 e=np.abs(vo).max(1);w=int(.12*sr);env=np.convolve(np.pad(e,(w,w)),np.ones(w)/w,'same')[w:-w];duck=1-.6*np.clip(env/.08,0,1)
 x=vo*.8+np.tanh(fx)*.75+mu*duck[:,None]*.8
