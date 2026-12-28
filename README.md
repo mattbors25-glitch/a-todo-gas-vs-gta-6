@@ -9,7 +9,7 @@ Vídeo vertical (1080×1920, 30 s) para TikTok, Reels y Shorts que compara una e
 - `build.py`: monta la reacción, el clip de GTA 6, la animación y el audio.
 - `miniatura.png`: miniatura vertical; la genera `node thumb.js original.mp4`.
 - `miniatura_2.png`: segunda miniatura; la genera `node thumb2.js original.mp4`.
-- `reel_patada/`: Reel "Esta señora solo quería su coche"; se regenera con `reel_patada/build.sh original.mp4` (rutas absolutas). Miniatura: `node reel_caida/thumb.js original.mp4`.
+- `reel_patada/`: Reel "Esta señora solo quería su coche"; se regenera con `reel_patada/build.sh original.mp4` (rutas absolutas).
 - `reel_patada/miniatura_patada.png`: su miniatura; la genera `reel_patada/thumb.js`.
 - `reel_caida/`: Reel "¿Qué acaba de caer?"; se regenera con `reel_caida/build.sh original.mp4` (rutas absolutas). Miniatura: `node reel_caida/thumb.js original.mp4`.
 - `fonts/`: tipografía Anton y su licencia.
