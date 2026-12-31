@@ -13,6 +13,7 @@ Vídeo vertical (1080×1920, 30 s) para TikTok, Reels y Shorts que compara una e
 - `reel_patada/miniatura_patada.png`: su miniatura; la genera `reel_patada/thumb.js`.
 - `reel_caida/`: Reel "¿Qué acaba de caer?"; se regenera con `reel_caida/build.sh original.mp4` (rutas absolutas). Miniatura: `node reel_caida/thumb.js` (usa los recortes mejorados con IA de `reel_caida/ia/`).
 - `reel_caida/reel_caida_kick_twitch.mp4` y `reel_caida/miniatura_caida_kick_twitch.png`: versión con los canales de Twitch y Kick (es la que generan ahora los scripts).
+- `obs/`: seis escenas animadas para OBS (1920×1080) y su copia en PNG; cómo montarlas, en `obs/LEEME.txt`. Se regeneran con `node obs/build.js` a partir de `obs/plantilla.html`.
 - `fonts/`: tipografía Anton y su licencia.
 
 ## Regenerar el vídeo

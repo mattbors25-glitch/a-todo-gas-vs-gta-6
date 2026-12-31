@@ -1,0 +1,30 @@
+ESCENAS DE OBS - MATTBORS (1920x1080)
+
+MONTARLAS
+1. Descomprime la carpeta donde se vaya a quedar (si la mueves, OBS pierde los archivos).
+2. En OBS crea una escena por cada archivo .html.
+3. En cada escena: Fuentes > + > Navegador. Marca "Archivo local", elige el .html
+   y pon Ancho 1920 y Alto 1080.
+4. En 1_empezamos marca también "Actualizar el navegador cuando la escena se
+   active", para que la cuenta atrás empiece de cero cada vez.
+
+DÓNDE VA CADA COSA
+La cámara, el juego y el vídeo van DEBAJO del diseño en la lista de fuentes: se ven
+por los huecos. El chat va ENCIMA.
+Clic derecho en la fuente > Transformar > Editar transformación:
+
+  Escena        Fuente        Posición X,Y   Tamaño
+  2_jugando     Juego         0, 0           1920 x 1080
+  2_jugando     Cámara        1406, 724      480 x 270   (encima del juego)
+  3_reaccion    Vídeo         38, 38         1296 x 729
+  3_reaccion    Cámara        1386, 38       496 x 279
+  3_reaccion    Chat          1396, 465      476 x 425
+  4_charla      Cámara        38, 38         1360 x 765
+  4_charla      Chat          1460, 80       412 x 810
+
+CAMBIAR TEXTOS O MINUTOS
+Abre el .html con el Bloc de notas: arriba están TEXTO, SUBTEXTO, MINUTOS, TWITCH y
+KICK. Guarda y pulsa "Actualizar" en la fuente de OBS.
+
+SI EL PC VA JUSTO
+En la carpeta png están las mismas escenas sin animación: añádelas como "Imagen".
